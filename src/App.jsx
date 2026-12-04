@@ -1,4 +1,3 @@
-
 import React,{useEffect,useMemo,useState} from 'react';
 import {supabase,configured} from './supabase';
 import {rounds} from './game';
@@ -21,8 +20,8 @@ function App(){
  const allGuessesIn= isFinal ? predictions.filter(p=>p.round_no===10).length===6 : predictions.filter(p=>p.round_no===room?.current_round && p.target_player_id===protagonist?.id).length===2;
  const revealed=currentRound?.status==='revealed';
  useEffect(()=>{if(!configured)return;supabase.auth.getSession().then(({data})=>setSession(data.session));const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s));return()=>subscription.unsubscribe()},[]);
- useEffect(()=>{if(!room?.id)return;refresh();const channel=supabase.channel('room-'+room.id).on('postgres_changes',{event:'*',schema:'public',table:'room_players',filter:'room_id=eq.'+room.id},refresh).on('postgres_changes',{event:'*',schema:'public',table:'game_rooms',filter:'id=eq.'+room.id},refresh).on('postgres_changes',{event:'*',schema:'public',table:'game_answers',filter:'room_id=eq.'+room.id},refresh).on('postgres_changes',{event:'*',schema:'public',table:'game_predictions',filter:'room_id=eq.'+room.id},refresh).on('postgres_changes',{event:'*',schema:'public',table:'game_rounds',filter:'room_id=eq.'+room.id},refresh).subscribe();return()=>supabase.removeChannel(channel)},[room?.id]);
- async function refresh(){if(!room?.id)return;const [r,p,a,g,s]=await Promise.all([supabase.from('game_rooms').select('*').eq('id',room.id).single(),supabase.from('room_players').select('*').eq('room_id',room.id).order('seat'),supabase.from('game_answers').select('*').eq('room_id',room.id),supabase.from('game_predictions').select('*').eq('room_id',room.id),supabase.from('player_scores').select('*').eq('room_id',room.id)]);if(r.data)setRoom(r.data);if(p.data)setPlayers(p.data);if(a.data)setAnswers(a.data);if(g.data)setPredictions(g.data);if(s.data)setScores(s.data);}
+ useEffect(()=>{if(!room?.id)return;refresh();const channel=supabase.channel('room-'+room.id).on('postgres_changes',{event:'',schema:'public',table:'room_players',filter:'room_id=eq.'+room.id},refresh).on('postgres_changes',{event:'',schema:'public',table:'game_rooms',filter:'id=eq.'+room.id},refresh).on('postgres_changes',{event:'',schema:'public',table:'game_answers',filter:'room_id=eq.'+room.id},refresh).on('postgres_changes',{event:'',schema:'public',table:'game_predictions',filter:'room_id=eq.'+room.id},refresh).on('postgres_changes',{event:'*',schema:'public',table:'game_rounds',filter:'room_id=eq.'+room.id},refresh).subscribe();return()=>supabase.removeChannel(channel)},[room?.id]);
+ async function refresh(){if(!room?.id)return;const [r,p,a,g,s]=await Promise.all([supabase.from('game_rooms').select('').eq('id',room.id).single(),supabase.from('room_players').select('').eq('room_id',room.id).order('seat'),supabase.from('game_answers').select('').eq('room_id',room.id),supabase.from('game_predictions').select('').eq('room_id',room.id),supabase.from('player_scores').select('*').eq('room_id',room.id)]);if(r.data)setRoom(r.data);if(p.data)setPlayers(p.data);if(a.data)setAnswers(a.data);if(g.data)setPredictions(g.data);if(s.data)setScores(s.data);}
  async function auth(){if(!configured)throw new Error('Configura prima le variabili Supabase nel file .env.');if(!session){const {data,error}=await supabase.auth.signInAnonymously();if(error)throw error;setSession(data.session);return data.session.user.id;}return session.user.id;}
  async function createRoom(){setBusy(true);setError('');try{const uid=await auth();const {data,error}=await supabase.rpc('create_game_room',{p_nickname:name.trim()});if(error)throw error;await enterRoom(data.room_id,data.player_id);}catch(e){setError(e.message)}finally{setBusy(false)}}
  async function joinRoom(){setBusy(true);setError('');try{await auth();const {data,error}=await supabase.rpc('join_game_room',{p_code:code.trim().toUpperCase(),p_nickname:name.trim()});if(error)throw error;await enterRoom(data.room_id,data.player_id)}catch(e){setError(e.message)}finally{setBusy(false)}}
@@ -54,7 +53,7 @@ function App(){
     {room.status==='finished'?<div className="panel"><Trophy size={34}/><h2>Partita conclusa!</h2><Scoreboard scores={scores} players={players}/><button className="primary" onClick={leave}>Torna alla home</button></div>:
     <RoundView round={rounds[room.current_round-1]} roundNo={room.current_round} players={players} me={me} answers={answers} predictions={predictions} revealed={revealed} isProtagonist={isProtagonist} myAnswer={myAnswer} myPredictions={myPredictions} submitAnswer={submitAnswer} submitGuess={submitGuess} selected={selected} setSelected={setSelected} reason={reason} setReason={setReason} busy={busy} reveal={reveal} allPlayersSubmitted={allPlayersSubmitted} allGuessesIn={allGuessesIn} next={next} scores={scores}/>
     </>
-   }</>}
+   }
   </section>}
   <footer>UN GIOCO TRA AMICHE · NESSUN TIMER, NESSUNA FRETTA</footer>
  </main>
